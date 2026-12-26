@@ -418,3 +418,64 @@ hit while testing this — a worktree with no local `node_modules` can
 silently run against the *primary checkout's* code.
 
 Branch: `harmonies-match-fix`.
+
+## 2026-12-26 — Splendor "3D feel" + sound polish pass: hybrid tilt, not full 3D everywhere
+
+**Decided:** User asked to make Splendor "look significantly better... give
+it a 3d feel and look more like the original game" plus improve sound.
+Offered 3 options each (flat CSS depth-pass / hybrid real-3D-on-gems-only /
+full 3D everywhere; sound: minimal-jitter / jitter+reverb / jitter+reverb+
+new-event-coverage) and the user picked the recommended middle option both
+times. Built:
+- `GemToken`/`GemFace`: added a per-color acrylic "coin body" behind the
+  existing faceted gem-cut SVG face — a domed glass sheen
+  (`mix-blend-mode: screen` gradient), a beveled rim (`box-shadow`
+  inset light/dark), and a darker offset underside layer (`::after`,
+  `translateY(4%) scale(0.97)`) to sell thickness/weight. All via layered
+  CSS, no real `transform-style: preserve-3d` — cheap enough to render
+  dozens of instances at once (gem bank + every card's cost chips + every
+  player panel).
+- New shared `useTilt` hook (`client/src/components/Game/useTilt.ts`):
+  mouse-tracked `rotateX`/`rotateY` + a glare sweep (`useMotionTemplate`
+  radial-gradient at cursor position) + a cardstock "edge" layer whose
+  offset grows with the current tilt (`useTransform` off the same
+  rotate values). `DevelopmentCard` already had an inline version of the
+  tilt math (pre-existing) — extracted it into the hook specifically
+  *because* `NobleCard` needed the same treatment too (smaller
+  `maxTilt`/`edgeReach`), not as a speculative abstraction.
+- `soundEngine.ts`: kept the synthesized-Web-Audio-only approach from the
+  original Splendor decision (see above) — added `jitterFreq`/`jitterTime`
+  (±2–3%) on every effect so repeated taps/clinks don't sound robotic, a
+  generated convolution-reverb send bus (`ensureReverb`/
+  `buildImpulseResponse`, per-voice `send` gain into a shared
+  `ConvolverNode`) so sounds read as being on a wooden table rather than
+  dry, and a `warmNote()` helper (triangle + quiet detuned lowpassed
+  sawtooth + octave-up sine) for the noble/win fanfares specifically.
+
+**Why hybrid over full 3D everywhere:** real `preserve-3d` extruded
+geometry applied to every gem token *and* every card in all 3 tiers'
+rows simultaneously (plus reserved cards, plus opponent panels) was the
+most "true tabletop" option but risked jank with that many simultaneous
+3D elements on screen at once; the user picked the hybrid specifically
+to avoid that tradeoff. Gems get the heavier treatment because there are
+few of them and they're the single most iconic "chunky" object in the
+physical game.
+
+**Verified:** `tsc --noEmit` and `vite build` clean; ran the actual app
+in-browser via the tutorial flow (gem take + confirm, card hover tilt,
+noble hover) with `agent-browser` — confirmed the tilt transform applies
+via a direct DOM eval (`rotateX(6.4deg) rotateY(-6deg)` etc.), cropped
+screenshots show the glossy beveled tokens and a visible card edge/glow
+on hover, and the console stayed clean (one unrelated pre-existing
+tutorial-engine warning — `Invalid gem selection` from taking 3 distinct
+colors mid-tutorial — not touched, not caused by this pass).
+
+**How to apply:** Any future tilt-on-hover treatment (e.g. `CardBack`
+deck piles, if that's ever requested) should use `useTilt` rather than
+re-deriving the mouse-tracking math a third time. If gem tokens need yet
+more realism later, extend the per-color gradients in
+`GemToken.module.css` (`.white`/`.blue`/etc.) rather than introducing a
+second token-rendering approach — same precedent as the original
+`GemFace` decision above.
+
+Branch: `worktree-splendor-3d-polish`.
