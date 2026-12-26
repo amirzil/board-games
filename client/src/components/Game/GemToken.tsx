@@ -47,6 +47,7 @@ export default function GemToken({ color, count, size = 'md', onClick, disabled,
       title={`${GEM_LABELS[color]}${showCount ? ` (${count})` : ''}`}
       style={{ cursor: isClickable ? 'pointer' : 'default' }}
     >
+      <div className={styles.rim} />
       {Array.from({ length: extraStacked }).map((_, i) => {
         const o = STACK_OFFSETS[i]
         return (
@@ -59,6 +60,7 @@ export default function GemToken({ color, count, size = 'md', onClick, disabled,
         <GemFace color={color} />
         {showCount && <span className={styles.count}>{count}</span>}
       </div>
+      <div className={styles.sheen} />
     </motion.button>
   )
 }

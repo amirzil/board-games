@@ -13,6 +13,23 @@
   flex-shrink: 0;
 }
 
+.edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #3a2612, #120a04);
+}
+
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
 .card.attainable {
   border-color: var(--accent-gold);
   box-shadow: 0 0 16px rgba(201, 168, 76, 0.5), 0 4px 12px rgba(0, 0, 0, 0.6);

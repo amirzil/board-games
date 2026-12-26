@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import type { Card, NonGoldColor, Player } from '@splendor/shared'
 import GemFace from './GemFace'
 import GemToken from './GemToken'
 import CardArt from './CardArt'
+import { useTilt } from './useTilt'
 import styles from './DevelopmentCard.module.css'
 
 interface DevelopmentCardProps {
@@ -27,37 +27,26 @@ export default function DevelopmentCard({
   playerProduction = {},
   currentPlayer,
 }: DevelopmentCardProps) {
-  const [hovered, setHovered] = useState(false)
-
-  const mouseX = useMotionValue(0.5)
-  const mouseY = useMotionValue(0.5)
-  const rotateX = useTransform(mouseY, [0, 1], [7, -7])
-  const rotateY = useTransform(mouseX, [0, 1], [-7, 7])
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    mouseX.set((e.clientX - rect.left) / rect.width)
-    mouseY.set((e.clientY - rect.top) / rect.height)
-  }
-  const handleMouseLeave = () => {
-    mouseX.set(0.5)
-    mouseY.set(0.5)
-    setHovered(false)
-  }
+  const { hovered, tiltStyle, edgeStyle, glareBackground, handlers } = useTilt()
 
   const costEntries = Object.entries(card.cost).filter(([, v]) => (v ?? 0) > 0) as [NonGoldColor, number][]
 
   return (
     <motion.div
       className={`${styles.card} ${styles[`tier${card.tier}`]}`}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={handleMouseLeave}
-      onMouseMove={handleMouseMove}
-      style={{ rotateX, rotateY, transformPerspective: 800 }}
+      {...handlers}
+      style={tiltStyle}
       whileHover={{ y: -6, scale: 1.03 }}
       layout
     >
+      <motion.div className={styles.edge} style={edgeStyle} />
       <div className={styles.grain} />
+      <motion.div
+        className={styles.glare}
+        style={{ background: glareBackground }}
+        animate={{ opacity: hovered ? 1 : 0 }}
+        transition={{ duration: 0.15 }}
+      />
 
       {/* Illustration */}
       <div className={styles.artWrap}>

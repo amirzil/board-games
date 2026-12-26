@@ -7,10 +7,51 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  isolation: isolate;
 }
 
 .token.clickable { cursor: pointer; }
 .token.disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* The acrylic coin body: a thick disc sitting under the faceted gem-cut
+   face. ::after is the barrel/underside peeking out from behind (sells the
+   token's thickness and gives it a contact shadow on the felt); the token's
+   own background is the top rim catching light around the facet. */
+.token::after {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  border-radius: 50%;
+  z-index: -2;
+  transform: translateY(4%) scale(0.97);
+  filter: brightness(0.55) saturate(1.1);
+  background: inherit;
+}
+
+.rim {
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  z-index: -1;
+  box-shadow:
+    inset 0 2.5px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.55),
+    0 3px 5px rgba(0, 0, 0, 0.4);
+  background: inherit;
+}
+
+/* Glossy dome sheen, independent of the facet shading underneath — this is
+   the "acrylic/glass" cue rather than a flat printed icon. */
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 28%, transparent 55%);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
 
 .stackGem {
   position: absolute;
@@ -33,7 +74,7 @@
 
 .count {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   font-family: var(--font-heading);
   font-weight: 800;
   color: #fff;
@@ -61,6 +102,16 @@
 }
 .white .count { color: #2e2a22; }
 .gold .count { color: #3a2a00; }
+
+/* Per-color acrylic coin body (feeds .token's own background, which .rim
+   and ::after both inherit) — a radial "ball" gradient standing in for a
+   glossy, slightly translucent dome rather than a flat tint. */
+.white { background: radial-gradient(circle at 32% 26%, #fbfbfb 0%, #d7d7d7 45%, #a5a5a5 78%, #888888 100%); }
+.blue  { background: radial-gradient(circle at 32% 26%, #9fd0ff 0%, #3a7bd5 45%, #1f4fa0 78%, #163b7d 100%); }
+.green { background: radial-gradient(circle at 32% 26%, #8ef0b5 0%, #27ae60 45%, #15793f 78%, #0f5a2e 100%); }
+.red   { background: radial-gradient(circle at 32% 26%, #ff9c8c 0%, #c0392b 45%, #8a241a 78%, #6c1811 100%); }
+.black { background: radial-gradient(circle at 32% 26%, #6a6a6a 0%, #2c2c2c 45%, #161616 78%, #000000 100%); }
+.gold  { background: radial-gradient(circle at 32% 26%, #fff2b0 0%, #f0c040 45%, #b8860a 78%, #8a6400 100%); }
 
 /* Sizes */
 .sm { width: 34px; height: 34px; }
