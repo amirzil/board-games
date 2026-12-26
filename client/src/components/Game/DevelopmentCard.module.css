@@ -15,6 +15,29 @@
 }
 .card:hover { box-shadow: var(--shadow-card-hover); }
 
+/* Cardstock edge, offset behind the face. Grows as the card tilts (driven
+   by useTilt's edgeStyle), reading as the cut edge of a thick card rather
+   than a flat image once it's lifted at an angle. */
+.edge {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--border-radius-card);
+  background: linear-gradient(160deg, #e2d2a8 0%, #8a7748 100%);
+}
+
+/* Glossy light sweep that tracks the cursor, layered over the whole card —
+   the "this is a sealed, printed card catching light" cue that a static
+   shadow can't give. */
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: var(--border-radius-card);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
 .grain {
   position: absolute;
   inset: 0;
